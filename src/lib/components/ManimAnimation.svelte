@@ -1,6 +1,6 @@
 <script>
   import { onMount, onDestroy } from 'svelte'
-  import { base } from '$app/paths'
+  import { asset } from '$app/paths'
 
   let { joinType = '0.0.0' } = $props()
 
@@ -22,7 +22,7 @@
   const getAnimationPath = (type) => {
     const animationName = animationMap[type]
     if (!animationName) return null
-    return `${base}/animations/${animationName}.webm`
+    return asset(`animations/${animationName}.webm`)
   }
 
   const getGitHubCodeUrl = (type) => {
@@ -34,22 +34,18 @@
   const loadAnimation = (type) => {
     const path = getAnimationPath(type)
 
-    // Always stop and clear the current video first
-    if (videoEl) {
-      videoEl.pause()
-      videoEl.src = ''
-      videoEl.load()
-    }
-
-    // Default state: show empty container
     if (!path) {
       currentSrc = ''
       isLoading = false
       hasError = false
+      if (videoEl) {
+        videoEl.pause()
+        videoEl.removeAttribute('src')
+        videoEl.load()
+      }
       return
     }
 
-    // Load the video without cache busting to allow proper caching
     currentSrc = path
     isLoading = true
     hasError = false
@@ -75,6 +71,7 @@
         })
       }
       const onError = (e) => {
+        if (videoEl?.error?.code === MediaError.MEDIA_ERR_ABORTED) return
         console.error('Video loading error:', e, 'Source:', videoEl?.src)
         hasError = true
         isLoading = false
@@ -93,7 +90,7 @@
   onDestroy(() => {
     if (videoEl) {
       videoEl.pause()
-      videoEl.src = ''
+      videoEl.removeAttribute('src')
     }
   })
 </script>

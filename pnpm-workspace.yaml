@@ -1,0 +1,11 @@
+allowBuilds:
+  esbuild: true
+  svelte-preprocess: true
+
+minimumReleaseAge: 0
+
+onlyBuiltDependencies:
+  - svelte-preprocess
+
+overrides:
+  electron-to-chromium: 1.5.360

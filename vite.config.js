@@ -1,13 +1,27 @@
 import path from 'path'
-import {sveltekit} from '@sveltejs/kit/vite'
+import { sveltePreprocess } from 'svelte-preprocess'
+import adapter from '@sveltejs/adapter-static'
+import { sveltekit } from '@sveltejs/kit/vite'
 
 /** @type {import('vite').UserConfig} */
 const config = {
   plugins: [
     sveltekit({
+      adapter: adapter(),
+      paths: {
+        base: process.env.NODE_ENV === 'production' ? '/sql-joins-app' : ''
+      },
+      serviceWorker: {
+        register: true
+      },
       compilerOptions: {
         cssHash: ({ hash, css }) => `s-${hash(css)}`
-      }
+      },
+      preprocess: [
+        sveltePreprocess({
+          postcss: true
+        })
+      ]
     })
   ],
   resolve: {
