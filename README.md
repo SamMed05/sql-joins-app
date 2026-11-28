@@ -1,123 +1,112 @@
 # SQL Joins Visualizer
 
-An interactive web app to visualize SQL JOIN operations using Venn diagrams with animated explanations.
+An interactive guide to SQL joins. Select regions of the Venn diagram to see
+which rows a join returns, read the matching SQL, and copy the query.
 
-## ✨ Features
+## Features
 
-- **Interactive Venn Diagrams** - Click on diagram segments to see different SQL join types
-- **Animated Explanations** - Manim-powered animations that demonstrate each join visually
-- **SQL Code Examples** - Get the exact SQL query for each join type
-- **Copy to Clipboard** - One-click copying of SQL queries
+- Interactive Venn diagram for exploring join results
+- SQL examples and plain-language descriptions
+- One-click copying of the selected query
+- Pre-rendered WebM animations for inner, left outer, right outer, and full
+  outer joins
 
-## 🚀 Quick Start
+The visualizer also covers left anti, right anti, and full anti joins. These
+join types show the diagram, explanation, and SQL example without an animation.
 
-```bash
-# Install dependencies
+### Animations
+
+- [x] **INNER JOIN** - Matching records from both tables
+- [x] **LEFT JOIN** - All from the left table and matching rows from the right
+- [x] **RIGHT JOIN** - All from the right table and matching rows from the left
+- [ ] **LEFT ANTI JOIN** - Rows in the left table with no match in the right
+- [ ] **RIGHT ANTI JOIN** - Rows in the right table with no match in the left
+- [x] **FULL OUTER JOIN** - All records from both tables
+- [ ] **FULL ANTI JOIN** - Rows with no match in either table
+
+## Run locally
+
+### Requirements
+
+- Node.js 24.11.0 (see [`.tool-versions`](./.tool-versions))
+- pnpm
+
+Install dependencies and start the development server:
+
+```sh
 pnpm install
-
-# Start development server
 pnpm run dev
 ```
 
-Visit `http://localhost:5173` to see the app!
+Open [http://localhost:5173](http://localhost:5173).
 
-## 🎬 Animations Setup (Optional)
+## Useful commands
 
-The app includes animated explanations using [Manim](https://www.manim.community/). Currently supports:
+| Command | Description |
+| --- | --- |
+| `pnpm run dev` | Start the development server |
+| `pnpm run lint` | Lint the application source |
+| `pnpm run build` | Build the static site |
+| `pnpm run preview` | Preview a production build locally |
 
-- **INNER JOIN** - Matching records from both tables ✅
-- **LEFT JOIN** - All from left table + matching from right ✅
-- **RIGHT JOIN** - All from right table + matching from left 🏗️
-- **LEFT ANTI JOIN** - Rows in left table with no match in right 🏗️
-- **RIGHT ANTI JOIN** - Rows in right table with no match in left 🏗️
-- **FULL OUTER JOIN** - All records from both tables ✅
-- **FULL ANTI JOIN** - Rows with no match in either table 🏗️
+For a GitHub Pages build, set `NODE_ENV=production` so the app is built with
+the `/sql-joins-app` base path. The deployment workflow sets this automatically.
 
-### Generating Animations
+## Animation assets
 
-**Prerequisites:** Python 3.8+ and FFmpeg
+The pre-rendered videos are committed under [`static/animations/`](./static/animations/),
+so you do not need Python or Manim to run the app. Animation source files and
+rendering tools are in [`manim_scripts/`](./manim_scripts/). The app plays the
+WebM files; the rendering scripts can produce MP4 files.
 
-**Quick Setup:**
+To render a source scene and copy its MP4 into the static assets directory,
+install Manim Community and FFmpeg, then run the helper from the repository
+root. For example:
 
-```bash
-# Windows
-.\setup-animations.ps1
-
-# Linux/Mac
-chmod +x setup-animations.sh
-./setup-animations.sh
+```powershell
+.\manim_scripts\render_and_copy.ps1 -File inner_join.py -Scene InnerJoin -Quality l
+.\manim_scripts\convert-to-webm.ps1
 ```
 
-**Manual Setup:**
+The conversion script creates WebM files from the MP4s. The app uses WebM, so
+keep the matching `.webm` asset in `static/animations/` when updating a video.
+Available quality values are `l` (low), `m` (medium), and `h` (high).
 
-```bash
-cd manim_scripts
-pip install -r requirements.txt
-python generate_all.py
-```
-
-This generates MP4 videos in `static/animations/`.
-
-### Customizing Animations
-
-Edit files in `manim_scripts/` then regenerate:
-
-```bash
-cd manim_scripts
-manim -pql inner_join.py InnerJoinScene
-```
-
-Adjust quality in `generate_all.py`:
-
-- `QUALITY = "l"` - Low (fast, ~1-2 MB)
-- `QUALITY = "m"` - Medium (~3-5 MB)
-- `QUALITY = "h"` - High (best quality, ~8-15 MB)
-
-### Adding More Joins
-
-Additional join animations can be added following patterns from [@jmablog's manim joins](https://github.com/jmablog/manim/tree/main/joins).
-
-## 🛠️ Development
-
-Built with:
-
-- **SvelteKit 2** - Framework
-- **Svelte 5** - UI components with runes
-- **Manim** - Mathematical animations
-- **Highlight.js** - SQL syntax highlighting
-
-### Project Structure
+## Project structure
 
 ```text
-src/lib/components/
-  ├── ManimAnimation.svelte    # Animation player
-  ├── SqlJoins.svelte          # Main component
-  └── VennDiagram.svelte       # Interactive diagram
-static/animations/             # Generated videos
-manim_scripts/                 # Python animation scripts
+src/
+  lib/components/       Visualizer, Venn diagram, and animation player
+  lib/utils/constants.js Join descriptions and SQL examples
+  routes/               SvelteKit page and layout
+static/animations/      Pre-rendered MP4 and WebM files
+manim_scripts/          Manim scene sources and video tools
 ```
 
-## 🔮 Future Enhancements
+## Adding a join type
 
-- **Manim Web Integration** - Browser-native vector rendering with JSON exports
-- **More Join Types** - RIGHT JOIN, ANTI JOINs, etc.
-- **Interactive Playback** - Control animation speed and replay
-- **Custom Data** - User-defined table examples
+1. Add its description and SQL example to `src/lib/utils/constants.js`.
+2. Update the Venn diagram's selection mapping in `VennDiagram.svelte`.
+3. If an animation is available, add its mapping in `ManimAnimation.svelte`
+   and put the matching WebM file in `static/animations/`.
+4. Run `pnpm run dev` and verify the diagram, SQL, and optional animation.
 
-## 🤝 Contributing
+## Deployment
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+The GitHub Actions workflow builds the static site into `build/` and deploys
+it to GitHub Pages when changes are pushed to `master`. It can also be started
+manually with `workflow_dispatch`.
 
-## 📝 Credits
+## Built with
 
-- Original visualizer: [sql-joins.leopard.in.ua](https://sql-joins.leopard.in.ua/)
-- Animations powered by [Manim Community](https://www.manim.community/)
-- Animation code based on [@jmablog's SQL joins animations](https://github.com/jmablog/manim/tree/main/joins)
+- [SvelteKit](https://svelte.dev/docs/kit) and Svelte
+- [Vite](https://vite.dev/)
+- [Manim Community](https://www.manim.community/) for the animation sources
+- [Highlight.js](https://highlightjs.org/) for SQL syntax highlighting
 
-## 📄 License
+## Credits and license
 
-See LICENSE file for details.
+The visualizer is inspired by [sql-joins.leopard.in.ua](https://sql-joins.leopard.in.ua/).
+Animation code is based on [@jmablog's SQL joins animations](https://github.com/jmablog/manim/tree/main/joins).
+
+This project is distributed under the [MIT License](./LICENSE).
