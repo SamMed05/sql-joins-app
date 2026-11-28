@@ -200,6 +200,8 @@
     <div class="placeholder">Select a join type to see the animation</div>
   {:else if isLoading}
     <div class="loading">Loading animation...</div>
+  {:else if !animationMap[joinType]}
+    <div class="error">Animation not available for this join type</div>
   {:else if hasError}
     <div class="error">Animation not available for this join type</div>
   {/if}
